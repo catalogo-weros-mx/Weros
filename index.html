@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catálogo Weros — Quesos y carnes · León, Guanajuato</title>
+<style>
+  :root{
+    --burdeos:#6A2426; --verde:#435C47; --crema:#F3ECDC; --dorado:#C5A255;
+    --carbon:#1C1A17; --gris:#6E6259; --linea:#DDD3BE; --blanco:#FFFDF8;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{font-size:18px;}
+  body{
+    font-family:Georgia,'Times New Roman',serif; background:var(--crema);
+    color:var(--carbon); line-height:1.5; padding-bottom:120px;
+  }
+  /* Marca de agua tenue del logo al fondo */
+  body::before{
+    content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:url('img/logo-watermark.png') center 42% / min(560px,90vw) no-repeat;
+    opacity:.55;
+  }
+  header, .aviso, .filtros, main, .carrito-barra, .panel, .wa-flotante{position:relative; z-index:1;}
+  header{
+    background:var(--burdeos); color:var(--crema); text-align:center;
+    padding:26px 16px 22px; border-bottom:4px solid var(--dorado);
+  }
+  header img{width:150px; height:auto; display:block; margin:0 auto 8px;}
+  header h1{font-size:2rem; letter-spacing:.35em; color:var(--dorado); font-weight:700;}
+  header p{font-style:italic; font-size:1.1rem; margin-top:4px;}
+  header small{display:block; margin-top:6px; font-family:Arial,sans-serif; font-size:.85rem; color:#E8DCC2;}
+  .aviso{
+    background:var(--dorado); color:#2E1F0E; text-align:center;
+    font-family:Arial,sans-serif; font-weight:700; font-size:1rem;
+    padding:12px 16px;
+  }
+  .filtros{max-width:1100px; margin:0 auto; padding:18px 14px 12px;}
+  .buscador{
+    width:100%; font-size:1.15rem; font-family:Georgia,serif; padding:14px 16px;
+    border:2px solid var(--dorado); border-radius:10px; background:var(--blanco); color:var(--carbon);
+  }
+  .buscador:focus{outline:3px solid var(--burdeos); outline-offset:1px;}
+  .chips{display:flex; gap:10px; overflow-x:auto; padding:16px 2px 22px; margin-bottom:8px; -webkit-overflow-scrolling:touch;}
+  .chip{
+    flex:0 0 auto; font-family:Arial,sans-serif; font-size:1rem; font-weight:700;
+    padding:10px 18px; border-radius:999px; border:2px solid var(--burdeos);
+    background:var(--blanco); color:var(--burdeos); cursor:pointer;
+  }
+  .chip.activo{background:var(--burdeos); color:var(--crema);}
+  main{max-width:1100px; margin:0 auto; padding:10px 14px 30px;}
+  .seccion-titulo{
+    font-size:1.5rem; letter-spacing:.18em; color:var(--burdeos);
+    border-bottom:2px solid var(--dorado); padding:18px 0 8px; margin:10px 0 16px;
+    text-transform:uppercase;
+  }
+  .seccion-titulo.verde{color:var(--verde);}
+  .grid{display:grid; grid-template-columns:1fr; gap:18px;}
+  @media(min-width:640px){.grid{grid-template-columns:1fr 1fr;}}
+  @media(min-width:960px){.grid{grid-template-columns:1fr 1fr 1fr;}}
+  .tarjeta{
+    background:var(--blanco); border-radius:14px; overflow:hidden;
+    box-shadow:0 6px 18px rgba(58,46,31,.18); display:flex; flex-direction:column;
+  }
+  .tarjeta img{width:100%; height:210px; object-fit:cover; display:block; background:var(--crema);}
+  .tarjeta .cuerpo{padding:16px 16px 18px; display:flex; flex-direction:column; gap:8px; flex:1;}
+  .tarjeta h3{font-size:1.3rem; line-height:1.25;}
+  .tarjeta .desc{font-style:italic; color:var(--gris); font-size:1.02rem;}
+  .tarjeta .pres{font-family:Arial,sans-serif; font-size:.85rem; letter-spacing:.08em; color:var(--gris); text-transform:uppercase;}
+  .variantes{display:flex; flex-wrap:wrap; gap:8px; margin-top:2px;}
+  .variantes button{
+    font-family:Arial,sans-serif; font-size:.95rem; font-weight:700;
+    padding:8px 13px; border-radius:999px; border:2px solid var(--burdeos);
+    background:var(--blanco); color:var(--burdeos); cursor:pointer;
+  }
+  .variantes button.activo{background:var(--burdeos); color:var(--crema);}
+  .otra-variante{font-family:Arial,sans-serif; font-size:.9rem; color:var(--gris);}
+  .precios{display:flex; flex-direction:column; gap:6px; margin-top:auto;}
+  .precio-linea{
+    display:flex; justify-content:space-between; align-items:baseline; gap:8px;
+    font-family:Arial,sans-serif; font-size:.95rem; color:var(--gris);
+    border:1px solid var(--linea); border-radius:8px; padding:8px 10px;
+  }
+  .precio-linea b{font-size:1.25rem; color:var(--burdeos); font-family:Georgia,serif;}
+  .precio-linea.activo{border-color:var(--dorado); background:#FBF6E9; box-shadow:0 0 0 1px var(--dorado);}
+  .precio-linea.activo b{color:var(--burdeos);}
+  .precio-linea.verde b{color:var(--verde);}
+  .precio-unico{font-size:1.5rem; font-weight:700; color:var(--burdeos);}
+  .precio-unico small{font-size:1rem; color:var(--gris); font-weight:400;}
+  .precio-unico.verde{color:var(--verde);}
+  .cantidad{display:flex; align-items:center; gap:12px; margin-top:10px;}
+  .cantidad button{
+    width:48px; height:48px; font-size:1.6rem; font-weight:700; border-radius:50%;
+    border:2px solid var(--burdeos); background:var(--blanco); color:var(--burdeos); cursor:pointer;
+    font-family:Arial,sans-serif; line-height:1;
+  }
+  .cantidad button:active{background:var(--burdeos); color:var(--crema);}
+  .cantidad .cant{font-size:1.3rem; font-weight:700; min-width:90px; text-align:center;}
+  .cantidad .cant small{display:block; font-size:.8rem; color:var(--gris); font-weight:400;}
+  .agregar{
+    margin-top:10px; width:100%; padding:14px; font-size:1.15rem; font-weight:700;
+    font-family:Georgia,serif; border:none; border-radius:10px; cursor:pointer;
+    background:var(--burdeos); color:var(--crema);
+  }
+  .agregar:active{background:var(--verde);}
+  .subtotal{font-family:Arial,sans-serif; font-size:1rem; color:var(--gris); text-align:right;}
+  .subtotal b{color:var(--burdeos); font-size:1.15rem;}
+  .vacio{text-align:center; color:var(--gris); font-style:italic; padding:40px 10px; font-size:1.15rem;}
+  /* Barra del carrito */
+  .carrito-barra{
+    position:fixed; left:0; right:0; bottom:0; z-index:20;
+    background:var(--burdeos); color:var(--crema); padding:12px 14px calc(12px + env(safe-area-inset-bottom));
+    box-shadow:0 -4px 16px rgba(0,0,0,.25);
+  }
+  .carrito-barra .resumen{display:flex; justify-content:space-between; align-items:center; gap:10px; max-width:1100px; margin:0 auto;}
+  .carrito-barra .total-txt{font-size:1.2rem;}
+  .carrito-barra .total-txt b{color:var(--dorado); font-size:1.35rem;}
+  .carrito-barra .falta{font-family:Arial,sans-serif; font-size:.9rem; color:#E8DCC2;}
+  .progreso{height:10px; background:rgba(255,255,255,.25); border-radius:999px; overflow:hidden; margin-top:8px; max-width:1100px; margin-left:auto; margin-right:auto;}
+  .progreso i{display:block; height:100%; background:var(--dorado); width:0%; transition:width .3s;}
+  .btn-ver{
+    font-family:Georgia,serif; font-size:1.1rem; font-weight:700; padding:12px 20px;
+    border:none; border-radius:10px; background:var(--dorado); color:#2E1F0E; cursor:pointer; white-space:nowrap;
+  }
+  /* Panel del pedido */
+  .panel-fondo{
+    position:fixed; inset:0; z-index:30; background:rgba(28,26,23,.55);
+    display:none; align-items:flex-end; justify-content:center;
+  }
+  .panel-fondo.abierto{display:flex;}
+  .panel{
+    background:var(--crema); width:100%; max-width:640px; max-height:88vh; overflow-y:auto;
+    border-radius:18px 18px 0 0; padding:20px 18px calc(20px + env(safe-area-inset-bottom));
+  }
+  .panel h2{font-size:1.5rem; color:var(--burdeos); letter-spacing:.1em; text-transform:uppercase;}
+  .panel .cerrar{float:right; font-size:1.4rem; background:none; border:none; cursor:pointer; color:var(--burdeos); font-family:Arial,sans-serif; padding:4px 8px;}
+  .item-pedido{display:flex; justify-content:space-between; gap:10px; padding:12px 0; border-bottom:1px solid var(--linea); align-items:center;}
+  .item-pedido .nom{font-weight:700; font-size:1.1rem;}
+  .item-pedido .det{font-family:Arial,sans-serif; font-size:.9rem; color:var(--gris);}
+  .item-pedido .sub{font-weight:700; color:var(--burdeos); white-space:nowrap;}
+  .item-pedido .mini-cant{display:flex; align-items:center; gap:8px; margin-top:6px;}
+  .item-pedido .mini-cant button{
+    width:36px; height:36px; font-size:1.3rem; border-radius:50%;
+    border:2px solid var(--burdeos); background:var(--blanco); color:var(--burdeos); cursor:pointer;
+  }
+  .total-panel{display:flex; justify-content:space-between; font-size:1.4rem; padding:16px 0 6px;}
+  .total-panel b{color:var(--burdeos);}
+  .minimo{font-family:Arial,sans-serif; font-size:.95rem; color:var(--gris); margin-bottom:12px;}
+  .minimo.ok{color:var(--verde); font-weight:700;}
+  .progreso2{height:10px; background:#E0D6BE; border-radius:999px; overflow:hidden; margin:8px 0 4px;}
+  .progreso2 i{display:block; height:100%; background:var(--dorado); width:0%; transition:width .3s;}
+  form label{display:block; font-weight:700; margin:14px 0 4px; font-size:1.05rem;}
+  form input, form select{
+    width:100%; font-size:1.15rem; font-family:Georgia,serif; padding:12px 14px;
+    border:2px solid var(--dorado); border-radius:10px; background:var(--blanco); color:var(--carbon);
+  }
+  form input:focus, form select:focus{outline:3px solid var(--burdeos); outline-offset:1px;}
+  .error{color:#8B1E1E; font-family:Arial,sans-serif; font-weight:700; font-size:1rem; margin-top:10px; display:none;}
+  .btn-enviar{
+    width:100%; margin-top:16px; padding:16px; font-size:1.25rem; font-weight:700;
+    font-family:Georgia,serif; border:none; border-radius:12px; cursor:pointer;
+    background:var(--verde); color:var(--crema);
+  }
+  .btn-enviar:disabled{background:#9A938A; cursor:not-allowed;}
+  .nota-pago{text-align:center; font-family:Arial,sans-serif; font-size:.9rem; color:var(--gris); margin-top:10px;}
+  /* Botón flotante WhatsApp (oculto en celular y tablet para no tapar los botones +) */
+  .wa-flotante{
+    position:fixed; right:16px; bottom:176px; z-index:25; width:64px; height:64px; border-radius:50%;
+    background:#25D366; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 4px 14px rgba(0,0,0,.3); text-decoration:none;
+  }
+  .wa-flotante svg{width:36px; height:36px; fill:#fff;}
+  @media(max-width:899px){.wa-flotante{display:none;}}
+  footer{max-width:1100px; margin:0 auto; padding:8px 14px 30px; text-align:center; color:var(--gris); font-size:.95rem;}
+</style>
+</head>
+<body>
+<header>
+  <img src="img/logo-weros.png" alt="Weros" width="150">
+  <h1>CATÁLOGO</h1>
+  <p>Quesos y carnes</p>
+  <small>León, Guanajuato · Diciembre 2026</small>
+</header>
+
+<div class="aviso">Solo entregamos en León, Guanajuato. Pago contra entrega.</div>
+
+<div class="filtros">
+  <input class="buscador" id="buscador" type="search" placeholder="Buscar producto… (ej. asadero, chorizo, burrata)" aria-label="Buscar producto">
+  <div class="chips" id="chips"></div>
+</div>
+
+<main id="catalogo"></main>
+
+<footer>
+  <p><strong>Weros</strong> · Surtimos todo León, Guanajuato</p>
+  <p>Pedidos por WhatsApp · 720 472 94 22 · Precios en pesos mexicanos</p>
+</footer>
+
+<div class="carrito-barra">
+  <div class="resumen">
+    <div>
+      <div class="total-txt">Mi pedido: <b id="totalBarra">$0</b></div>
+      <div class="falta" id="faltaBarra">Pedido mínimo $500 · te faltan $500</div>
+    </div>
+    <button class="btn-ver" id="btnVer">Ver pedido</button>
+  </div>
+  <div class="progreso"><i id="progresoBarra"></i></div>
+</div>
+
+<div class="panel-fondo" id="panelFondo">
+  <div class="panel" role="dialog" aria-label="Mi pedido">
+    <button class="cerrar" id="btnCerrar" aria-label="Cerrar">✕</button>
+    <h2>Mi pedido</h2>
+    <div id="listaPedido"></div>
+    <div class="total-panel"><span>Total</span><b id="totalPanel">$0</b></div>
+    <div class="progreso2"><i id="progresoPanel"></i></div>
+    <div class="minimo" id="minimoTxt">Pedido mínimo $500 · te faltan $500</div>
+    <form id="formPedido" novalidate>
+      <label for="fNombre">Tu nombre *</label>
+      <input id="fNombre" type="text" placeholder="Ej. Juan Pérez" autocomplete="name">
+      <label for="fNegocio">Tipo de negocio *</label>
+      <select id="fNegocio">
+        <option value="">Elige una opción…</option>
+        <option>Taquería</option>
+        <option>Pizzería</option>
+        <option>Lonchería</option>
+        <option>Restaurante</option>
+        <option>Otro</option>
+      </select>
+      <label for="fColonia">Colonia / zona en León *</label>
+      <input id="fColonia" type="text" placeholder="Ej. Centro, León, Gto.">
+      <div class="error" id="errorForm"></div>
+      <button type="submit" class="btn-enviar" id="btnEnviar" disabled>Enviar pedido por WhatsApp</button>
+    </form>
+    <p class="nota-pago">Solo entregamos en León, Guanajuato. Pago contra entrega.</p>
+  </div>
+</div>
+
+<a class="wa-flotante" href="https://wa.me/527204729422?text=Hola%20Weros%2C%20tengo%20una%20duda%20sobre%20el%20cat%C3%A1logo" target="_blank" rel="noopener" aria-label="WhatsApp Weros">
+  <svg viewBox="0 0 32 32"><path d="M16 3C9.4 3 4 8.4 4 15c0 2.4.7 4.6 2 6.5L4 29l7.7-2c1.8.9 3.9 1.5 6.3 1.5 6.6 0 12-5.4 12-12S22.6 3 16 3zm0 22.5c-2 0-4-.6-5.6-1.6l-.4-.2-4.6 1.2 1.2-4.4-.3-.4C5.6 18.5 5 16.8 5 15 5 9 9.9 5 16 5s11 4 11 10-4.9 11.5-11 11.5zm6.3-8.6c-.3-.2-2-1-2.3-1.1-.3-.1-.5-.2-.8.2-.2.3-.9 1.1-1.1 1.3-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.7-1.7-1-.9-1.7-2-1.9-2.3-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6-.1-.2-.8-1.9-1.1-2.6-.3-.7-.6-.6-.8-.6h-.7c-.2 0-.6.1-.9.4-.3.3-1.2 1.2-1.2 2.9s1.2 3.4 1.4 3.6c.2.2 2.4 3.7 5.9 5.2.8.4 1.5.6 2 .7.8.3 1.6.2 2.2.1.7-.1 2-.8 2.3-1.6.3-.8.3-1.5.2-1.6-.1-.2-.3-.3-.7-.5z"/></svg>
+</a>
+
+<script>
+const WA_NUMERO = '527204729422';
+const MINIMO = 500;
+const CATEGORIAS = [
+  {id:'todos', nombre:'Todos'},
+  {id:'frescos', nombre:'Quesos frescos'},
+  {id:'italianos', nombre:'Quesos italianos'},
+  {id:'argentina', nombre:'Quesos de Argentina'},
+  {id:'nuestros', nombre:'Nuestros quesos'},
+  {id:'carne', nombre:'Carne'}
+];
+const PRODUCTOS = [
+  {id:'stracciatella', cat:'frescos', nombre:'Stracciatella', desc:'Suave y cremosa. Elaborada con hebras de mozzarella fior di latte y crema natural, 100% leche fresca de vaca.', pres:'Envase de 1 kg', precio:449, unidad:'kg', img:'img/stracciatella.jpg'},
+  {id:'mozzarella-fior', cat:'frescos', nombre:'Mozzarella fior di latte', desc:'Un producto único, lleno de gusto y de un sabor inigualable.', pres:'Pieza de 105 g', precio:259, unidad:'kg', img:'img/mozzarella-fior.jpg'},
+  {id:'mozzarella-cilindro', cat:'frescos', nombre:'Mozzarella en cilindro', desc:'En una cómoda forma cilíndrica, ideal para rebanar y crear tus combinaciones.', pres:'2 piezas de 500 g', precio:259, unidad:'kg', img:'img/mozzarella-cilindro.jpg'},
+  {id:'ciliegine', cat:'frescos', nombre:'Ciliegine', desc:'Pequeñas delicias de 30 g cada una.', pres:'Vaso con 16 piezas', precio:286, unidad:'kg', img:'img/ciliegine.jpg'},
+  {id:'mozzarella-pizza', cat:'frescos', nombre:'Mozzarella para pizza', desc:'Corte julienne. En la pizza va solamente fior di latte.', pres:'Bolsa de 500 g', precio:259, unidad:'kg', img:'img/mozzarella-pizza.jpg'},
+  {id:'burrata', cat:'frescos', nombre:'Burrata', desc:'Elaborada con leche fresca de vaca y rellena de hebras de mozzarella y crema de leche.', pres:'Piezas de 100 g', precio:468, unidad:'kg', img:'img/burrata.jpg'},
+  {id:'burratina', cat:'frescos', nombre:'Burratina', desc:'Elaborada con leche fresca de vaca y rellena de hebras de mozzarella y crema de leche.', pres:'Piezas de 70 g', precio:481, unidad:'kg', img:'img/burratina.jpg'},
+  {id:'parmigiano-rueda', cat:'italianos', nombre:'Parmigiano Reggiano D.O.P.', desc:'Leche de vaca · Maduración de más de 15 meses.', pres:'Rueda de 40 kg', precio:727, unidad:'kg', img:'img/parmigiano-rueda.jpg'},
+  {id:'parmigiano-cuna', cat:'italianos', nombre:'Parmigiano Reggiano D.O.P. (cuña)', desc:'Leche de vaca · Maduración de más de 15 meses.', pres:'Cuña de 1.2 kg', precio:735, unidad:'kg', img:'img/parmigiano-cuna.jpg'},
+  {id:'grana-rueda', cat:'italianos', nombre:'Grana Padano D.O.P.', desc:'Leche de vaca · Maduración de más de 9 meses.', pres:'Rueda de 40 kg', precio:542, unidad:'kg', img:'img/grana-rueda.jpg'},
+  {id:'grana-cuna', cat:'italianos', nombre:'Grana Padano D.O.P. (cuña)', desc:'Leche de vaca · Maduración de más de 9 meses.', pres:'Cuña de 1.2 kg', precio:546, unidad:'kg', img:'img/grana-cuna.jpg'},
+  {id:'taleggio', cat:'italianos', nombre:'Taleggio D.O.P.', desc:'Leche de vaca · Maduración de 40 días.', pres:'Pieza de 2 kg', precio:543, unidad:'kg', img:'img/taleggio.jpg'},
+  {id:'gorgonzola', cat:'italianos', nombre:'Gorgonzola dolce D.O.P.', desc:'Leche de vaca · Maduración de 50 días.', pres:'Pieza de 1.5 kg', precio:527, unidad:'kg', img:'img/gorgonzola.jpg'},
+  {id:'asiago', cat:'italianos', nombre:'Asiago D.O.P.', desc:'Leche de vaca · Maduración de más de 30 días.', pres:'Pieza de 1 kg', precio:589, unidad:'kg', img:'img/asiago.jpg'},
+  {id:'pecorino', cat:'italianos', nombre:'Pecorino Romano D.O.P.', desc:'Leche de oveja · Maduración de más de 240 días.', pres:'Pieza de 1 kg', precio:728, unidad:'kg', img:'img/pecorino.jpg'},
+  {id:'bufala', cat:'italianos', nombre:'Mozzarella di Bufala', desc:'Leche de búfala · Fresco.', pres:'Bolsa con 2 piezas de 125 g', precio:299, unidad:'bolsa', img:'img/bufala.jpg'},
+  {id:'reggianito', cat:'argentina', nombre:'Parmesano Reggianito', desc:'Leche de vaca · Maduración de más de 6 meses.', pres:'Rueda de 4.5 kg', precio:338, unidad:'kg', img:'img/reggianito.jpg'},
+  {id:'asadero', cat:'nuestros', nombre:'Asadero', desc:'Cualquier presentación.', pres:'Por kilo', precio:100, precio2:85, unidad:'kg', img:'img/asadero.jpg', variantes:['Molido','Triturado cubicado','Rayado','En bola de 1 kg','Deshebrado','Adobera de 1 kg'], varianteDefault:'Rayado'},
+  {id:'quesadillero', cat:'nuestros', nombre:'Quesadillero redondo', desc:'Cualquier presentación.', pres:'Por kilo', precio:160, precio2:145, unidad:'kg', img:'img/quesadillero.jpg'},
+  {id:'crema-natural', cat:'nuestros', nombre:'Crema Natural', desc:'Cualquier presentación.', pres:'Por kilo', precio:120, precio2:105, unidad:'kg', img:'img/crema-natural.jpg'},
+  {id:'mix-taquero', cat:'nuestros', nombre:'Mix Especial Taquero', desc:'Solo rallado.', pres:'Por kilo', precio:110, precio2:95, unidad:'kg', img:'img/mix-taquero.jpg'},
+  {id:'mantequilla', cat:'nuestros', nombre:'Mantequilla natural', desc:'Venta desde 1/4.', pres:'Por kilo', precio:150, precio2:140, unidad:'kg', img:'img/mantequilla.jpg'},
+  {id:'orillas', cat:'nuestros', nombre:'Orillas de queso', desc:'Tiras delgadas de queso.', pres:'Charola de 1 kg', precio:100, unidad:'kg', img:'img/orillas.jpg'},
+  {id:'arrachera', cat:'carne', nombre:'Arrachera taquera', desc:'Especial para taquerías.', pres:'Por kilo', precio:120, precio2:105, unidad:'kg', img:'img/arrachera.jpg'},
+  {id:'chorizo-rojo', cat:'carne', nombre:'Chorizo Rojo', desc:'Especial para taquerías.', pres:'Por kilo', precio:100, precio2:85, unidad:'kg', img:'img/chorizo-rojo.jpg'},
+  {id:'chorizo-premium', cat:'carne', nombre:'Chorizo Rojo Premium', desc:'Especial para taquerías.', pres:'Por kilo', precio:185, precio2:170, unidad:'kg', img:'img/chorizo-premium.jpg'},
+  {id:'chorizo-argentino', cat:'carne', nombre:'Chorizo Argentino', desc:'Especial para taquerías.', pres:'Por kilo', precio:185, precio2:170, unidad:'kg', img:'img/chorizo-argentino.jpg'},
+  {id:'bistec-picado', cat:'carne', nombre:'Bistec picado Taquero', desc:'Especial para todos los días.', pres:'Por kilo', precio:100, precio2:85, unidad:'kg', img:'img/bistec-picado.jpg'},
+  {id:'carne-hamburguesa', cat:'carne', nombre:'Carne p/hamburguesa', desc:'Cualquier presentación.', pres:'Por kilo', precio:130, precio2:115, unidad:'kg', img:'img/carne-hamburguesa.jpg'}
+];
+const POR_ID = {};
+PRODUCTOS.forEach(p => POR_ID[p.id] = p);
+
+/* Carrito: clave = id del producto, o "id|Variante" cuando tiene variantes.
+   Cada variante del Asadero es una línea separada. */
+let carrito = {};
+try { carrito = JSON.parse(localStorage.getItem('weros-carrito-v1') || '{}') || {}; } catch(e){ carrito = {}; }
+const carritoMig = {};
+Object.keys(carrito).forEach(k => {
+  const cant = carrito[k];
+  if(!(cant > 0)) return;
+  if(k.indexOf('|') !== -1){
+    const id = k.slice(0, k.indexOf('|'));
+    if(POR_ID[id]) carritoMig[k] = cant;
+    return;
+  }
+  if(!POR_ID[k]) return;
+  if(POR_ID[k].variantes){
+    const nk = k + '|' + POR_ID[k].varianteDefault;
+    carritoMig[nk] = (carritoMig[nk] || 0) + cant;
+  } else {
+    carritoMig[k] = cant;
+  }
+});
+carrito = carritoMig;
+
+let varianteSel = {};
+let catActiva = 'todos';
+let busqueda = '';
+
+const $ = s => document.querySelector(s);
+const fmt = n => '$' + n.toLocaleString('es-MX');
+function varianteActual(p){ return varianteSel[p.id] || p.varianteDefault || null; }
+function claveLinea(p, variante){ return variante ? p.id + '|' + variante : p.id; }
+function lineaDe(clave){
+  const i = clave.indexOf('|');
+  if(i === -1) return {p: POR_ID[clave], variante: null};
+  return {p: POR_ID[clave.slice(0, i)], variante: clave.slice(i + 1)};
+}
+function precioUnitario(p, cant){
+  if(p.precio2 && cant >= 5) return p.precio2;
+  return p.precio;
+}
+function subtotal(p, cant){ return precioUnitario(p, cant) * cant; }
+function totalCarrito(){
+  return Object.keys(carrito).reduce((t, clave) => {
+    const {p} = lineaDe(clave);
+    return p ? t + subtotal(p, carrito[clave]) : t;
+  }, 0);
+}
+function guardar(){ try { localStorage.setItem('weros-carrito-v1', JSON.stringify(carrito)); } catch(e){} }
+
+function cambiarCantidad(clave, delta){
+  const cant = (carrito[clave] || 0) + delta;
+  if(cant <= 0) delete carrito[clave]; else carrito[clave] = cant;
+  guardar(); render();
+}
+function agregar(clave){ carrito[clave] = (carrito[clave] || 0) + 1; guardar(); render(); }
+
+function tarjetaHTML(p){
+  const esDoble = !!p.precio2;
+  const verde = p.cat === 'carne' ? ' verde' : '';
+  let clave = p.id, cant = carrito[p.id] || 0, selector = '', otras = '';
+  if(p.variantes){
+    const sel = varianteActual(p);
+    clave = claveLinea(p, sel);
+    cant = carrito[clave] || 0;
+    selector = '<div class="variantes" role="group" aria-label="Variante de ' + p.nombre + '">'
+      + p.variantes.map(v => '<button type="button" data-accion="variante" data-id="' + p.id + '" data-variante="' + v + '"' + (v === sel ? ' class="activo"' : '') + '>' + v + '</button>').join('')
+      + '</div>';
+    const otrasLineas = Object.keys(carrito)
+      .filter(k => k.indexOf(p.id + '|') === 0 && k !== clave && carrito[k] > 0)
+      .map(k => lineaDe(k).variante + ' ' + carrito[k] + ' kg');
+    if(otrasLineas.length) otras = '<div class="otra-variante">En tu pedido también: ' + otrasLineas.join(', ') + '</div>';
+  }
+  let precios = '';
+  if(esDoble){
+    const aplica1 = cant < 5, aplica2 = cant >= 5;
+    precios = '<div class="precios">'
+      + '<div class="precio-linea' + (aplica1 ? ' activo' : '') + '"><span>De 1 a 3 kg</span><b>' + fmt(p.precio) + ' / kg</b></div>'
+      + '<div class="precio-linea' + (aplica2 ? ' activo' : '') + (p.cat === 'carne' ? ' verde' : '') + '"><span>De 5 a 50 kg</span><b>' + fmt(p.precio2) + ' / kg</b></div>'
+      + '</div>';
+  } else {
+    precios = '<div class="precios"><div class="precio-unico' + verde + '">' + fmt(p.precio)
+      + ' <small>/ ' + (p.unidad === 'bolsa' ? 'bolsa' : 'kg') + '</small></div></div>';
+  }
+  const unidadTxt = p.unidad === 'bolsa' ? (cant === 1 ? 'bolsa' : 'bolsas') : 'kg';
+  let control = '';
+  if(cant > 0){
+    control = '<div class="cantidad">'
+      + '<button type="button" data-accion="menos" data-id="' + clave + '" aria-label="Quitar">−</button>'
+      + '<span class="cant">' + cant + ' ' + unidadTxt + '<small>' + (esDoble ? (cant >= 5 ? 'precio mayoreo' : 'precio 1–3 kg') : '') + '</small></span>'
+      + '<button type="button" data-accion="mas" data-id="' + clave + '" aria-label="Agregar">+</button>'
+      + '</div>'
+      + '<div class="subtotal">Subtotal: <b>' + fmt(subtotal(p, cant)) + '</b></div>';
+  } else {
+    control = '<button type="button" class="agregar" data-accion="agregar" data-id="' + clave + '">Agregar' + (p.unidad === 'bolsa' ? ' 1 bolsa' : ' 1 kg') + '</button>';
+  }
+  return '<article class="tarjeta">'
+    + '<img src="' + p.img + '" alt="' + p.nombre + '" loading="lazy">'
+    + '<div class="cuerpo"><h3>' + p.nombre + '</h3>'
+    + '<p class="desc">' + p.desc + '</p>'
+    + '<p class="pres">' + p.pres + '</p>'
+    + selector + otras
+    + precios + control + '</div></article>';
+}
+
+function render(){
+  const q = busqueda.trim().toLowerCase();
+  const lista = PRODUCTOS.filter(p =>
+    (catActiva === 'todos' || p.cat === catActiva) &&
+    (!q || (p.nombre + ' ' + p.desc).toLowerCase().includes(q))
+  );
+  let html = '';
+  let ultimaCat = null;
+  lista.forEach(p => {
+    if(catActiva === 'todos' && p.cat !== ultimaCat){
+      const cat = CATEGORIAS.find(c => c.id === p.cat);
+      html += '<h2 class="seccion-titulo' + (p.cat === 'carne' ? ' verde' : '') + '">' + cat.nombre + '</h2><div class="grid">';
+      ultimaCat = p.cat;
+    }
+    if(catActiva !== 'todos' && ultimaCat === null){
+      html += '<div class="grid">';
+      ultimaCat = 'x';
+    }
+    html += tarjetaHTML(p);
+    const idx = lista.indexOf(p);
+    const sig = lista[idx + 1];
+    if(!sig || (catActiva === 'todos' && sig.cat !== p.cat)) html += '</div>';
+  });
+  if(!lista.length) html = '<p class="vacio">No encontramos ese producto. Prueba con otro nombre.</p>';
+  $('#catalogo').innerHTML = html;
+
+  const total = totalCarrito();
+  const nItems = Object.keys(carrito).length;
+  $('#totalBarra').textContent = fmt(total);
+  const falta = Math.max(0, MINIMO - total);
+  $('#faltaBarra').textContent = falta > 0
+    ? 'Pedido mínimo $500 · te faltan ' + fmt(falta)
+    : '¡Ya llegaste al pedido mínimo! (' + nItems + (nItems === 1 ? ' producto)' : ' productos)');
+  $('#progresoBarra').style.width = Math.min(100, total / MINIMO * 100) + '%';
+  renderPanel();
+}
+
+function renderPanel(){
+  const total = totalCarrito();
+  const claves = Object.keys(carrito);
+  let html = '';
+  if(!claves.length){
+    html = '<p class="vacio">Tu pedido está vacío. Agrega productos del catálogo.</p>';
+  } else {
+    claves.forEach(clave => {
+      const {p, variante} = lineaDe(clave);
+      if(!p) return;
+      const cant = carrito[clave];
+      const unidadTxt = p.unidad === 'bolsa' ? (cant === 1 ? 'bolsa' : 'bolsas') : 'kg';
+      const nombreMostrar = variante ? p.nombre + ' (' + variante + ')' : p.nombre;
+      html += '<div class="item-pedido"><div><div class="nom">' + nombreMostrar + '</div>'
+        + '<div class="det">' + cant + ' ' + unidadTxt + ' × ' + fmt(precioUnitario(p, cant)) + '</div>'
+        + '<div class="mini-cant"><button type="button" data-accion="menos" data-id="' + clave + '">−</button>'
+        + '<span>' + cant + '</span>'
+        + '<button type="button" data-accion="mas" data-id="' + clave + '">+</button></div></div>'
+        + '<div class="sub">' + fmt(subtotal(p, cant)) + '</div></div>';
+    });
+  }
+  $('#listaPedido').innerHTML = html;
+  $('#totalPanel').textContent = fmt(total);
+  const falta = Math.max(0, MINIMO - total);
+  $('#progresoPanel').style.width = Math.min(100, total / MINIMO * 100) + '%';
+  const minTxt = $('#minimoTxt');
+  if(falta > 0){
+    minTxt.textContent = 'Pedido mínimo $500 · te faltan ' + fmt(falta);
+    minTxt.classList.remove('ok');
+  } else {
+    minTxt.textContent = '¡Pedido mínimo cubierto! Ya puedes enviar tu pedido.';
+    minTxt.classList.add('ok');
+  }
+  validarFormulario();
+}
+
+function formularioCompleto(){
+  return $('#fNombre').value.trim().length > 0
+    && $('#fNegocio').value.length > 0
+    && $('#fColonia').value.trim().length > 0;
+}
+function validarFormulario(){
+  const total = totalCarrito();
+  const ok = total >= MINIMO && formularioCompleto();
+  $('#btnEnviar').disabled = !ok;
+  return ok;
+}
+
+function armarMensaje(){
+  const lineas = ['Hola Weros, quiero hacer un pedido:', ''];
+  Object.keys(carrito).forEach(clave => {
+    const {p, variante} = lineaDe(clave);
+    if(!p) return;
+    const cant = carrito[clave];
+    const unidadTxt = p.unidad === 'bolsa' ? (cant === 1 ? 'bolsa' : 'bolsas') : 'kg';
+    const nombreMostrar = variante ? p.nombre + ' (' + variante + ')' : p.nombre;
+    lineas.push('• ' + cant + ' ' + unidadTxt + ' ' + nombreMostrar + ' — ' + fmt(subtotal(p, cant)));
+  });
+  lineas.push('', 'Total: ' + fmt(totalCarrito()), '', 'Datos:',
+    'Nombre: ' + $('#fNombre').value.trim(),
+    'Negocio: ' + $('#fNegocio').value,
+    'Colonia/Zona: ' + $('#fColonia').value.trim());
+  return lineas.join('\n');
+}
+
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-accion]');
+  if(btn){
+    const id = btn.dataset.id, accion = btn.dataset.accion;
+    if(accion === 'mas') cambiarCantidad(id, 1);
+    if(accion === 'menos') cambiarCantidad(id, -1);
+    if(accion === 'agregar') agregar(id);
+    if(accion === 'variante'){ varianteSel[id] = btn.dataset.variante; render(); }
+    return;
+  }
+  const chip = e.target.closest('.chip');
+  if(chip){
+    catActiva = chip.dataset.cat;
+    document.querySelectorAll('.chip').forEach(c => c.classList.toggle('activo', c === chip));
+    render();
+  }
+});
+
+$('#buscador').addEventListener('input', e => { busqueda = e.target.value; render(); });
+$('#btnVer').addEventListener('click', () => $('#panelFondo').classList.add('abierto'));
+$('#btnCerrar').addEventListener('click', () => $('#panelFondo').classList.remove('abierto'));
+$('#panelFondo').addEventListener('click', e => { if(e.target === $('#panelFondo')) $('#panelFondo').classList.remove('abierto'); });
+['fNombre','fNegocio','fColonia'].forEach(id => {
+  document.getElementById(id).addEventListener('input', validarFormulario);
+  document.getElementById(id).addEventListener('change', validarFormulario);
+});
+$('#formPedido').addEventListener('submit', e => {
+  e.preventDefault();
+  const err = $('#errorForm');
+  if(totalCarrito() < MINIMO){
+    err.textContent = 'Tu pedido debe ser de al menos $500. Te faltan ' + fmt(MINIMO - totalCarrito()) + '.';
+    err.style.display = 'block';
+    return;
+  }
+  if(!formularioCompleto()){
+    err.textContent = 'Faltan tus datos: nombre, tipo de negocio y colonia/zona son obligatorios.';
+    err.style.display = 'block';
+    return;
+  }
+  err.style.display = 'none';
+  const url = 'https://wa.me/' + WA_NUMERO + '?text=' + encodeURIComponent(armarMensaje());
+  window.open(url, '_blank');
+});
+
+const chipsEl = $('#chips');
+CATEGORIAS.forEach(c => {
+  const n = c.id === 'todos' ? PRODUCTOS.length : PRODUCTOS.filter(p => p.cat === c.id).length;
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'chip' + (c.id === 'todos' ? ' activo' : '');
+  b.dataset.cat = c.id;
+  b.textContent = c.nombre + ' (' + n + ')';
+  chipsEl.appendChild(b);
+});
+
+render();
+</script>
+</body>
+</html>
